@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lista do mercado</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#f6f5f8">
+<script src="tema.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* jabuticaba sobre neutro; o total é o único elemento de destaque */
+:root{--bg:#f6f5f8;--card:#fff;--ink:#1d1a22;--mute:#6f6a78;--line:#e7e4ec;--acc:#5b2a86;--on:#fff;--soft:#f0eaf6;--bad:#b3341f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121015;--card:#1c1922;--ink:#f1eef5;--mute:#a49daf;--line:#2e2a36;--acc:#c6a3ea;--on:#20102f;--soft:#2a2135;--bad:#ff9a85}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121015;--card:#1c1922;--ink:#f1eef5;--mute:#a49daf;--line:#2e2a36;--acc:#c6a3ea;--on:#20102f;--soft:#2a2135;--bad:#ff9a85}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif}
+[hidden]{display:none!important}
+#app{height:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(20px + env(safe-area-inset-top)) 20px 8px}
+h1{font-size:1.75rem;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1rem;font-weight:800;margin:24px 4px 8px}
+main{flex:1;overflow-y:auto;padding:8px 16px 24px}
+.note{color:var(--mute);font-size:.875rem;padding:6px 4px}
+#status{font-size:.75rem;color:var(--bad);text-align:right;margin-left:auto}
+#tema{flex:none;width:44px;height:44px;padding:10px;border-radius:50%}
+#tema svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.links{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.links a{color:var(--acc);font-size:.8rem;font-weight:600;margin-top:8px;text-decoration:none}
+.links details[open]{flex-basis:100%}
+.big{display:block;font-size:2rem;font-weight:800;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--soft);color:var(--acc);border-radius:14px;padding:12px 18px;font-weight:600}
+button.primary{background:var(--acc);color:var(--on)}
+button.link{background:none;padding:10px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;width:100%;min-width:0}
+textarea{border-radius:20px;padding:18px;min-height:150px;resize:none;font-size:1.125rem}
+.row{display:flex;gap:10px;margin-top:12px}.grow{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-weight:400;font-size:.9rem}
+ul{list-style:none;padding:0}
+li{background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line)}
+li:first-child{border-radius:20px 20px 0 0}li:last-child{border-radius:0 0 20px 20px;border-bottom:0}li:only-child{border-radius:20px}
+.top{display:flex;align-items:center;gap:12px}
+.top input[type=checkbox]{appearance:none;flex:none;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--line);display:grid;place-content:center;cursor:pointer}
+.top input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+.top input[type=checkbox]:checked::after{content:"";width:6px;height:12px;border:solid var(--on);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.who{flex:1;min-width:0}.name{display:block;font-weight:600;overflow-wrap:anywhere}.sub{display:block;color:var(--mute);font-size:.8rem}
+.val{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.val.miss{font-weight:400;font-size:.8rem;color:var(--mute)}
+li.done .name{color:var(--mute);text-decoration:line-through}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:34px;height:34px;padding:0;border-radius:50%;font-size:1.2rem;line-height:1}
+.step b{min-width:3.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.price{margin:10px 0 0 40px}
+details summary{cursor:pointer;color:var(--acc);font-size:.8rem;font-weight:600;margin-top:8px;list-style:none}
+li.in-shop .links{margin-left:40px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px}
+.x{background:none;color:var(--bad);padding:8px 0;font-size:.85rem}
+label{display:block;font-size:.78rem;color:var(--mute)}
+label input,label select{margin-top:4px;color:var(--ink);font-size:1rem}
+#total{margin:0 12px 6px;padding:8px 16px 9px;border-radius:16px;background:var(--acc);color:var(--on)}
+#total .line{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+#total b{display:block;font-size:1.35rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#total span{font-size:.75rem;line-height:1.35;opacity:.85}
+#t-info{text-align:right;white-space:pre-line}
+#bar{height:3px;margin-top:6px;border-radius:9px;background:color-mix(in srgb,var(--on) 25%,transparent);overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--on);transition:width .25s}
+nav{display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--mute);padding:4px 0;border-radius:12px;display:grid;justify-items:center;gap:2px;font-size:.66rem}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;padding:0}
+nav button[aria-selected=true]{color:var(--acc)}
+nav button[aria-selected=true] svg{background:var(--soft);width:52px;height:30px;border-radius:99px;padding:3px 0}
+#login{position:fixed;inset:0;z-index:2;background:var(--bg);overflow:auto;display:grid;align-content:center;padding:32px 28px}
+#login form{width:100%;max-width:360px;margin:0 auto;display:grid;gap:12px}
+#login img{width:72px;height:72px;margin-bottom:8px}
+#login p{color:var(--mute)}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:12px}
+#codigo{display:block;font-size:1.6rem;font-weight:800;letter-spacing:.08em;margin:4px 0 10px;user-select:all}
+.teto{margin:0 4px 12px}
+#total.estourou{background:var(--bad);color:var(--bg)}
+.pon{margin-top:8px}.comp{font-size:.8rem;font-weight:600;color:var(--acc);margin-top:6px}
+.marca{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.9rem}.marca input{width:20px;height:20px;accent-color:var(--acc)}
+#nota-itens li{background:none;padding:10px 0;border-radius:0}
+#nota-itens .top input[type=text],#nota-itens .top input:not([type]){width:96px}
+button.cmp{margin-top:10px;width:100%;padding:10px}
+dialog{margin:auto;width:min(100%,600px);max-width:100%;height:100%;max-height:100%;border:0;padding:16px;background:var(--bg);color:var(--ink)}
+.of-topo{display:flex;justify-content:space-between;align-items:center;gap:12px}.of-topo h2{margin:0}
+.of-ordem{display:flex;gap:8px;margin:14px 0 6px}.of-ordem button{flex:1;padding:9px}.of-ordem button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+#of-lista li{margin-bottom:10px;border-radius:16px;border:0}
+.of{display:flex;gap:12px}.of img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:10px;flex:none}
+.of-acoes{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}.of-acoes a,.of-acoes button{background:none;padding:4px 0;color:var(--acc);font-size:.85rem;font-weight:600;text-decoration:none}
+#list,#shop{overflow:hidden;overflow:clip;border-radius:20px}
+#list li,#shop li{position:relative;touch-action:pan-y;transition:transform .2s}
+#list li.arrastando,#shop li.arrastando{transition:none;user-select:none}
+button.apaga{position:absolute;top:0;bottom:-1px;left:100%;width:100vw;text-align:left;padding:0 0 0 18px;border-radius:0;background:var(--bad);color:var(--bg);font-weight:800}
+#desfaz{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 12px 8px;padding:6px 8px 6px 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-size:.9rem}
+#desfaz button{background:none;color:var(--bg);text-decoration:underline}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#c-msgs{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.fala{max-width:88%;padding:11px 15px;border-radius:18px;white-space:pre-line;overflow-wrap:anywhere}
+.fala.eu{align-self:flex-end;background:var(--acc);color:var(--on);border-bottom-right-radius:6px}
+.fala.ia{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px}
+#c-msgs ul{display:flex;flex-direction:column;gap:8px;list-style:none;padding:0}
+#c-msgs li{background:var(--card);border-radius:18px;padding:12px}
+#c-msgs .mais{align-self:flex-start}
+#c-form{padding:0 12px 8px}
+#c-aviso:empty{display:none}
+.c-linha{display:flex;gap:8px}
+.c-linha input{flex:1}
+.c-linha button{flex:none;padding:11px 14px}
+#nova form{display:flex;flex-direction:column;gap:10px;padding:4px}
+#nova h2{margin:0}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+<form id="f-login">
+<img src="icon.svg" alt="">
+<h1>Lista do mercado</h1>
+<p>Entre para ter a mesma lista no celular e no computador.</p>
+<input id="email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email" required>
+<input id="senha" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password" minlength="6" required>
+<button class="primary" value="entrar">Entrar</button>
+<button value="criar">Criar conta</button>
+<button type="button" class="link" id="esqueci">Esqueci a senha</button>
+<p class="note" id="dmsg" role="status"></p>
+<button type="button" class="link" id="sem">Usar só neste aparelho</button>
+</form>
+</div>
+
+<div id="app">
+<header><h1 id="titulo">Adicionar</h1><span id="status" role="status"></span><button type="button" id="tema"></button></header>
+<main>
+<section id="v-add">
+<textarea id="txt" maxlength="500" aria-label="O que precisa comprar?" placeholder="O que precisa comprar?
+Ex.: 2 leites, 6 limões e café"></textarea>
+<div class="row"><button id="mic" hidden type="button">Falar</button><button class="primary grow" id="add" disabled>Adicionar à lista</button></div>
+<p class="note" id="msg" role="status"></p>
+<div id="acabando" hidden><h2>Deve estar acabando</h2><div class="chips" id="acab"></div></div>
+<h2>Sugestões</h2>
+<div class="chips" id="chips"></div>
+</section>
+<section id="v-list" hidden>
+<p class="note" id="empty-list">Sua lista está vazia. Adicione o primeiro item.</p>
+<ul id="list"></ul>
+</section>
+<section id="v-shop" hidden>
+<label class="teto">Teto desta compra (R$)<input id="teto" inputmode="decimal" placeholder="Sem limite"></label>
+<p class="note" id="empty-shop">Nada para comprar ainda.</p>
+<ul id="shop"></ul>
+<div class="row"><button class="grow" id="close" hidden>Fechar compra</button></div>
+</section>
+<section id="v-hist" hidden>
+<div id="mes" class="card"></div>
+<div class="card"><b>Notinha da compra</b><p class="note">Fotografe o QR code ou a nota inteira. Peça sem CPF: a foto é enviada para a IA ler.</p>
+<div class="row"><button type="button" class="primary grow" id="nota-bt">Ler notinha</button></div>
+<input type="file" id="nota-arq" accept="image/*" hidden>
+<p class="note" id="nota-msg" role="status"></p>
+<div id="nota-rev" hidden><ul id="nota-itens"></ul><label class="marca"><input type="checkbox" id="nota-compra"> Registrar também como compra</label><div class="row"><button type="button" class="primary grow" id="nota-salvar">Salvar preços</button></div></div></div>
+<h2>Compras fechadas</h2><ul id="buys"></ul>
+<h2>Preços que já conheço</h2><ul id="prods"></ul>
+</section>
+<section id="v-chat" hidden>
+<div id="c-vazio"><p class="note">Pergunte preços no Mercado Livre e na Amazon, se vale a pena comprar no mercado, ou sobre a sua lista e seus gastos.</p><div class="chips" id="c-exemplos"></div></div>
+<div id="c-msgs" aria-live="polite"></div>
+</section>
+<section id="v-acct" hidden>
+<div id="a-off" class="card"><p class="note">A lista está salva só neste aparelho.</p><div class="row"><button class="primary grow" id="abrir">Entrar ou criar conta</button></div></div>
+<div id="a-on" hidden>
+<div class="card"><b id="quem"></b><p class="note">Conectado. A lista sincroniza sozinha.</p></div>
+<div class="card"><span class="sub">Código da sua lista</span><b id="codigo"></b><button id="copiar">Copiar código</button></div>
+<div class="card"><label for="convite">Entrar na lista de outra pessoa</label><div class="row"><input id="convite" placeholder="Código"><button id="juntar">Entrar</button></div><p class="note" id="amsg" role="status"></p></div>
+<button class="link" id="sair">Sair da conta</button>
+</div>
+</section>
+</main>
+<form id="c-form" hidden>
+<p class="note" id="c-aviso" role="status"></p>
+<div class="c-linha"><button type="button" id="c-mic" hidden>Falar</button><input id="c-txt" maxlength="500" placeholder="Pergunte aqui" aria-label="Sua pergunta" autocomplete="off" enterkeyhint="send"><button class="primary" id="c-enviar">Enviar</button></div>
+</form>
+<div id="desfaz" role="status" hidden><span id="desfaz-txt"></span><button type="button" id="desfaz-bt">Desfazer</button></div>
+<div id="total" hidden><div class="line"><div><span>No carrinho</span><b id="t-cart">R$ 0,00</b></div><span id="t-info"></span></div><div id="bar"><i></i></div></div>
+<nav role="tablist"><button role="tab" data-v="add" data-t="Adicionar" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar</span></button><button role="tab" data-v="list" data-t="Lista" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Lista</span></button><button role="tab" data-v="shop" data-t="Compra" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01"/></svg><span>Compra</span></button><button role="tab" data-v="hist" data-t="Histórico" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg><span>Histórico</span></button><button role="tab" data-v="chat" data-t="Conversar" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Conversar</span></button><button role="tab" data-v="acct" data-t="Conta" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0"/></svg><span>Conta</span></button></nav>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<dialog id="nova" aria-labelledby="nova-t"><form id="f-nova"><h2 id="nova-t">Criar senha nova</h2>
+<input id="nova-senha" type="password" placeholder="Senha nova (6 ou mais)" aria-label="Senha nova" autocomplete="new-password" minlength="6" required>
+<button class="primary">Salvar senha</button><p class="note" id="nova-msg" role="status"></p></form></dialog>
+<dialog id="ofertas" aria-labelledby="of-titulo"><div class="of-topo"><h2 id="of-titulo"></h2><button type="button" id="of-fechar">Fechar</button></div>
+<div class="of-ordem" role="group" aria-label="Ordenar"><button type="button" data-o="preco" aria-pressed="true">Menor preço</button><button type="button" data-o="medida" aria-pressed="false">Custo-benefício</button></div>
+<p class="note" id="of-msg" role="status"></p><ul id="of-lista"></ul></dialog>
+<script src="app.js"></script>
+<script src="notinha.js"></script>
+<script src="comparar.js"></script>
+<script src="conversa.js"></script>
+</body>
+</html>
